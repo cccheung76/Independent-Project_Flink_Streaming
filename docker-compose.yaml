@@ -1,0 +1,34 @@
+services:
+  jobmanager:
+    image: flink:latest
+    ports:
+      - "8081:8081"
+    command: jobmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        jobmanager.memory.process.size: 2048m
+    volumes:
+      - ./data:/data
+      - ./data/flink_output:/data/flink_output:rw
+
+
+  taskmanager:
+    image: flink:latest
+    depends_on:
+      - jobmanager
+    command: taskmanager
+    environment:
+      - |
+        FLINK_PROPERTIES=
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 1
+        taskmanager.memory.process.size: 16g
+        taskmanager.memory.task.heap.size: 8g
+        heartbeat.timeout: 6000000
+        heartbeat.interval: 1000000
+
+    volumes:
+      - ./data:/data
+      - ./data/flink_output:/data/flink_output:rw
